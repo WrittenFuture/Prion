@@ -1,7 +1,8 @@
 
 pub type Entity = usize;
 
-
+// component contains a vector of components
+// the component of any givin entity is at the index of the entity ID
 pub struct Component<T> {
     pub components: Vec<Option<T>>,
 }
@@ -73,6 +74,16 @@ impl Transform
     }
 }
 
+impl Describe for Transform
+{
+    fn describe(&self)
+    {
+        println!("Position X: {} Y: {}", self.pos_x, self.pos_y);
+        println!("Scale X: {} Y: {}", self.scale_x, self.scale_y);
+        println!("Rotation: {}", self.rotation);
+    }
+}
+
 pub struct Name
 {
     name:String,
@@ -85,30 +96,17 @@ impl Name
         Name { name }
     }
 }
-pub struct Image
-{
 
-}
-
-pub trait Describe
-{
-    fn describe(&self);
-}
-
-impl Describe for Transform
-{
-    fn describe(&self)
-    {
-        println!("Position X: {} Y: {}", self.pos_x, self.pos_y);
-        println!("Scale X: {} Y: {}", self.scale_x, self.scale_y);
-        println!("Rotation: {}", self.rotation);
-    }
-}
-
+// TODO: this should also take care of things that every component should have
 impl Describe for Name
 {
     fn describe(&self)
     {
         println!("Name: {}", self.name);
     }
+}
+
+pub trait Describe
+{
+    fn describe(&self);
 }

@@ -59,6 +59,7 @@ impl Window
 
         pub fn window_frame(&mut self, input_handler:&mut InputHandler)
         {
+                // gl functions are inherently unsafe
                 unsafe {
                         gl::ClearColor(0.2f32, 0.5f32, 0.5f32, 1.0f32);
                         gl::Clear(gl::COLOR_BUFFER_BIT);
@@ -69,6 +70,7 @@ impl Window
 
                 self.glfw.poll_events();
 
+                // push all inputs to input_handler
                 for (_, event) in glfw::flush_messages(&self.glfw_events) {
                         match event {
                                 glfw::WindowEvent::Key( key, _, Action::Press, _) => {

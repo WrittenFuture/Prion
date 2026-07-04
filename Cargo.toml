@@ -1,0 +1,10 @@
+[package]
+name = "prion"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+glfw = "0.60"
+gl = "0.14"
+gl_loader = "0.1.2"
+glam = "0.29"

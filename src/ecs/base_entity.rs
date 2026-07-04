@@ -1,0 +1,114 @@
+
+pub type Entity = usize;
+
+
+pub struct Component<T> {
+    pub components: Vec<Option<T>>,
+}
+
+impl<T: Describe + 'static> Component<T>
+{
+    pub fn describe(&self, entity_id: usize)
+    {
+        if self.components.len() > entity_id
+        {
+            if self.components[entity_id].is_some()
+            {
+                if let Some(component_to_describe) = &self.components[entity_id] {
+                    component_to_describe.describe();
+                }
+            }
+        }
+        else
+        {
+            println!("Error, cannot describe entity that does not yet exist");
+        }
+    }
+}
+
+pub struct Transform
+{
+    pos_x: f32,
+    pos_y: f32,
+
+    scale_x: f32,
+    scale_y: f32,
+
+    rotation: f32,
+}
+
+impl Transform
+{
+    pub fn new() -> Self
+    {
+        Transform {
+            pos_x: 0.0,
+            pos_y: 0.0,
+            scale_x: 0.0,
+            scale_y: 0.0,
+            rotation: 0.0,
+        }
+    }
+
+    pub fn set_pos(&mut self, x: f32, y: f32)
+    {
+        self.pos_x = x;
+        self.pos_y = y;
+    }
+
+    pub fn get_pos(&self) -> (f32, f32)
+    {
+        (self.pos_x.clone(), self.pos_y.clone())
+    }
+
+    pub fn set_scale(&mut self, x: f32, y: f32)
+    {
+        self.scale_x = x;
+        self.scale_y = y;
+    }
+
+    pub fn set_rotation(&mut self, rotation: f32)
+    {
+        self.rotation = rotation;
+    }
+}
+
+pub struct Name
+{
+    name:String,
+}
+
+impl Name
+{
+    pub fn new(name:String) -> Self
+    {
+        Name { name }
+    }
+}
+pub struct Image
+{
+
+}
+
+pub trait Describe
+{
+    fn describe(&self);
+}
+
+impl Describe for Transform
+{
+    fn describe(&self)
+    {
+        println!("Position X: {} Y: {}", self.pos_x, self.pos_y);
+        println!("Scale X: {} Y: {}", self.scale_x, self.scale_y);
+        println!("Rotation: {}", self.rotation);
+    }
+}
+
+impl Describe for Name
+{
+    fn describe(&self)
+    {
+        println!("Name: {}", self.name);
+    }
+}

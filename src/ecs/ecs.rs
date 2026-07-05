@@ -1,29 +1,28 @@
-use std::collections::HashMap;
+use crate::ecs::base_entity::*;
 use std::any::Any;
 use std::any::TypeId;
-use std::path::Components;
-use crate::ecs::base_entity::*;
+use std::collections::HashMap;
 
 
-pub struct TestLevel
+pub struct ECS
 {
     components: HashMap<TypeId, Box<dyn Any>>,
     entity: Entity,
 }
 
-impl TestLevel
+impl ECS
 {
-    pub fn new() -> TestLevel
+    pub fn new() -> ECS
     {
         println!("create TestLevel");
-        TestLevel {
+        ECS {
             components: HashMap::new(),
             entity: 0,
         }
     }
 
     // register all the component types used
-    pub fn init_level(&mut self)
+    pub fn init_ecs(&mut self)
     {
         self.register_component::<Transform>();
         self.register_component::<Name>();
@@ -67,7 +66,7 @@ impl TestLevel
             if needed_components.components.len() > entity_id
             {
                 // if component exists warn about replacement
-                if (needed_components.components[entity_id].is_some())
+                if needed_components.components[entity_id].is_some()
                 {
                     println!("entity component already exists, replacing component");
                 }
@@ -101,18 +100,13 @@ impl TestLevel
         self.components.get(&TypeId::of::<T>())?.downcast_ref::<Component<T>>()
     }
 
-    // promise comppiler that type T implements Describe
+    // promise compiler that type T implements Describe
     pub fn describe<T: Describe + 'static>(&self, entity_id: usize)
     {
         if let Some(component_ref) = self.get_component_ref::<T>()
         {
             component_ref.describe(entity_id);
         }
-
-    }
-
-    pub fn run_level()
-    {
 
     }
 }

@@ -3,18 +3,18 @@ extern crate glfw;
 extern crate gl;
 extern crate gl_loader;
 
-use glfw::{Action, Context, GlfwReceiver, Key, PWindow};
+use glfw::{Action, Context, GlfwReceiver, PWindow};
 use glfw::fail_on_errors;
 use crate::boiler_plate::input_handler::InputHandler;
 
-pub struct Window
+pub struct GLFWWindow
 {
         glfw: glfw::Glfw,
         glfw_window: PWindow,
         glfw_events: GlfwReceiver<(f64, glfw::WindowEvent)>,
 }
 
-impl Window
+impl GLFWWindow
 {
         pub fn new(width:u32, height:u32, mut name:Option<&str>) -> Self
         {
@@ -48,7 +48,7 @@ impl Window
                 gl_loader::end_gl();
 
 
-                Window
+                GLFWWindow
                 {
                         glfw,
                         glfw_window,

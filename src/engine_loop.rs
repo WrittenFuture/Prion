@@ -1,42 +1,65 @@
-
-use crate::boiler_plate::window::Window;
-use crate::boiler_plate::input_handler::InputHandler;
-use crate::ecs::base_entity::Transform;
+use crate::boiler_plate::wgpu::app::App;
 use crate::ecs::base_entity::Name;
-use crate::spaces::test_level::TestLevel;
+use crate::ecs::base_entity::Transform;
+use crate::ecs::ecs::ECS;
+use winit::event_loop::EventLoop;
+use crate::boiler_plate::input_handler::InputHandler;
 
-pub fn start_engine_loop() {
-    println!("Hello, world!");
+pub struct EngineLoop{
+    ecs: ECS,
+    app: App,
 
-    let name = Some("Prion");
+    //TODO: include a space to load first
+}
 
-    let mut window = Window::new(800, 600, name);
-    let mut input_handler = InputHandler::new();
+impl EngineLoop{
 
-    let mut debug_level = TestLevel::new();
-    debug_level.init_level();
+    pub fn new() -> EngineLoop
+    {
+        let mut ecs = ECS::new();
+        let mut app = App::new();
 
-    let test_transform = Transform::new();
-    let test_name = Name::new("prion item one".to_string());
-
-    debug_level.new_entity_component::<Transform>(0, test_transform);
-    debug_level.new_entity_component::<Name>(0, test_name);
-
-    debug_level.describe::<Transform>(0);
-
-    println!("Starting engine loop...");
-
-    loop {
-
+        EngineLoop
         {
-            let should_quit:&bool = input_handler.should_quit();
-            if *should_quit {break;}
+            ecs,
+            app,
         }
+    }
+    pub fn start_engine_loop(&mut self)  -> Result<(), Box<dyn std::error::Error>> {
 
-        window.window_frame(&mut input_handler);
-        input_handler.propagate();
+        self.ecs.init_ecs();
+
+        let test_transform = Transform::new();
+        let test_name = Name::new("prion item one".to_string());
+
+        self.ecs.new_entity_component::<Transform>(0, test_transform);
+        self.ecs.new_entity_component::<Name>(0, test_name);
+
+        self.ecs.describe::<Transform>(0);
+
+        env_logger::init();
+
+        let event_loop = EventLoop::with_user_event().build()?;
+        event_loop.run_app(&mut self.app)?;
+
+        println!("Starting engine loop...");
+
+        println!("Quitting...");
+        Ok(())
 
     }
 
-    println!("Quitting...");
+    pub fn engine_frame(&mut self)
+    {
+        loop
+        {
+            let should_quit: &bool = self.app.get_input_handler_mut().should_quit();
+            if *should_quit {
+                break;
+            }
+        }
+
+        self.app.get_input_handler_mut().propagate();
+    }
+
 }

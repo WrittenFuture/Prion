@@ -1,5 +1,6 @@
 use std::collections::HashSet;
-use glfw::{Key, Action};
+use winit::event::ElementState;
+use winit::keyboard::KeyCode;
 
 struct OutputHandler
 {
@@ -20,8 +21,8 @@ impl OutputHandler
 }
 pub struct InputHandler
 {
-    pressed_keys: HashSet<Key>,
-    held_keys: HashSet<Key>,
+    pressed_keys: HashSet<KeyCode>,
+    held_keys: HashSet<KeyCode>,
 
     outputs: OutputHandler,
 }
@@ -37,24 +38,20 @@ impl InputHandler
         }
     }
 
-    pub fn update(&mut self, key:Key, action:Action)
+    pub fn update(&mut self, key:KeyCode, element_state: ElementState, repeat:bool)
     {
-        // update individually for each type of action
-        if action == Action::Press {
-            self.pressed_keys.insert(key);
-            println!("Key {:?} pressed", key);
+
+        match element_state
+        {
+            winit::event::ElementState::Pressed => {self.pressed_keys.insert(key); }
+            winit::event::ElementState::Released => { self.pressed_keys.remove(&key); }
         }
 
-        if action == Action::Repeat {
-            self.held_keys.remove(&key);
-            println!("Key {:?} held", key);
+        if repeat
+        {
+            self.held_keys.insert(key);
         }
 
-        if action == Action::Release {
-            self.pressed_keys.remove(&key);
-            self.held_keys.remove(&key);
-            println!("Key {:?} released", key);
-        }
     }
 
     pub fn propagate(&mut self)
@@ -68,7 +65,7 @@ impl InputHandler
         // this is where inputs are handled
 
         // if the escape key is pressed quit
-        if self.pressed_keys.contains(&Key::Escape)
+        if self.pressed_keys.contains(&KeyCode::Escape)
         {
             println!("Quit key recived");
             self.outputs.should_quit = true;

@@ -1,8 +1,9 @@
 use crate::boiler_plate::input_handler::InputHandler;
 use crate::boiler_plate::wgpu::state::State;
+use crate::ecs::ecs::*;
 use std::sync::Arc;
 use winit::application::ApplicationHandler;
-use winit::event::{KeyEvent, MouseButton, WindowEvent};
+use winit::event::{KeyEvent, WindowEvent};
 use winit::event_loop::ActiveEventLoop;
 use winit::keyboard::PhysicalKey;
 use winit::window::Window;
@@ -10,13 +11,17 @@ use winit::window::Window;
 pub struct App {
     state: Option<State>,
     input_handler: InputHandler,
+
+    ecs: ECS
 }
 
 impl App {
-    pub fn new() -> Self {
+    pub fn new(ecs: ECS) -> Self {
         Self {
             state: None,
             input_handler: InputHandler::new(),
+
+            ecs,
         }
     }
 
@@ -24,10 +29,23 @@ impl App {
     {
         &mut self.input_handler
     }
+    pub fn get_ecs_mut(&mut self) -> &mut ECS {&mut self.ecs}
 
 }
 
 impl ApplicationHandler<State> for App {
+
+    fn about_to_wait(&mut self, event_loop: &ActiveEventLoop) {
+
+        self.input_handler.propagate();
+
+        let mouse= self.input_handler.get_mouse_mut();
+
+        let should_quit: &bool = self.input_handler.should_quit();
+        if *should_quit {
+            return;
+        }
+    }
     fn resumed(&mut self, event_loop: &ActiveEventLoop) {
         #[allow(unused_mut)]
         let mut window_attributes = Window::default_attributes();
@@ -74,10 +92,11 @@ impl ApplicationHandler<State> for App {
                     }
                 }
             }
-            WindowEvent::MouseInput { state, button, .. } => match (button, state.is_pressed()) {
-                (MouseButton::Left, true) => {}
-                (MouseButton::Left, false) => {}
-                _ => {}
+            WindowEvent::MouseInput { state, button, .. } =>{
+                self.input_handler.get_mouse_mut().update_buttons(button, state);
+            },
+            WindowEvent::CursorMoved { position, .. } => {
+                self.input_handler.get_mouse_mut().update_pos(position);
             },
             WindowEvent::KeyboardInput {
                 event:

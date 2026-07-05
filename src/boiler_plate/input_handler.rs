@@ -1,5 +1,6 @@
 use std::collections::HashSet;
-use winit::event::ElementState;
+use winit::dpi::PhysicalPosition;
+use winit::event::{ElementState, MouseButton};
 use winit::keyboard::KeyCode;
 
 struct OutputHandler
@@ -23,8 +24,10 @@ pub struct InputHandler
 {
     pressed_keys: HashSet<KeyCode>,
     held_keys: HashSet<KeyCode>,
+    mouse: Mouse,
 
     outputs: OutputHandler,
+
 }
 
 impl InputHandler
@@ -34,12 +37,15 @@ impl InputHandler
         InputHandler {
             pressed_keys: HashSet::new(),
             held_keys: HashSet::new(),
+            mouse: Mouse::new(),
             outputs: OutputHandler::new(),
         }
     }
 
     pub fn update(&mut self, key:KeyCode, element_state: ElementState, repeat:bool)
     {
+
+        println!("key: {:?}  element_state: {:?}  repeat: {:?}", key, element_state, repeat);
 
         match element_state
         {
@@ -53,6 +59,7 @@ impl InputHandler
         }
 
     }
+
 
     pub fn propagate(&mut self)
     {
@@ -73,8 +80,59 @@ impl InputHandler
 
     }
 
+    pub fn get_mouse_mut(&mut self) -> &mut Mouse
+    {&mut self.mouse}
+
+
     pub fn should_quit(&self) -> &bool
     {
         &self.outputs.should_quit()
+    }
+}
+
+
+pub struct Mouse
+{
+    mouse_pos: PhysicalPosition<f64>,
+    buttons: HashSet<MouseButton>,
+    buttons_held: HashSet<MouseButton>,
+}
+
+impl Mouse
+{
+    pub fn new() -> Self
+    {
+        Mouse
+        {
+            mouse_pos: PhysicalPosition::<f64>::default(),
+            buttons: HashSet::new(),
+            buttons_held: HashSet::new(),
+        }
+    }
+
+    pub fn get_mouse_pos(&self) -> &PhysicalPosition<f64>
+    {
+        &self.mouse_pos
+    }
+
+    pub fn update_pos(&mut self, position: PhysicalPosition<f64>)
+    {
+        self.mouse_pos = position;
+    }
+
+    pub fn update_buttons(&mut self, button: MouseButton, state: ElementState)
+    {
+      match state
+      {
+          ElementState::Pressed => {
+              // if it was also pressed last frame it is now held
+              if self.buttons.contains(&button)
+              {
+                  self.buttons_held.insert(button);
+              }
+              self.buttons.insert(button);
+          },
+          ElementState::Released => {self.buttons.remove(&button);},
+      }
     }
 }

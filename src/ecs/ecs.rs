@@ -2,30 +2,27 @@ use crate::ecs::base_entity::*;
 use std::any::Any;
 use std::any::TypeId;
 use std::collections::HashMap;
-
+use crate::ecs::sprite_renderer::SpriteRenderer;
 
 pub struct ECS
 {
     components: HashMap<TypeId, Box<dyn Any>>,
-    entity: Entity,
 }
 
 impl ECS
 {
     pub fn new() -> ECS
     {
-        println!("create TestLevel");
+        println!("created ecs");
         ECS {
             components: HashMap::new(),
-            entity: 0,
         }
     }
 
     // register all the component types used
     pub fn init_ecs(&mut self)
     {
-        self.register_component::<Transform>();
-        self.register_component::<Name>();
+        
     }
 
     pub fn register_component<T: 'static>(&mut self)
@@ -49,7 +46,7 @@ impl ECS
     }
 
     //TODO: implement error handling for these generic function
-    pub fn new_entity_component<T: 'static>(&mut self, entity_id: usize, new_component: T)
+    pub fn new_entity_component<T: 'static>(&mut self, entity_id: Entity, new_component: T)
     {
         println!("attempting to create entity component");
 
@@ -101,7 +98,7 @@ impl ECS
     }
 
     // promise compiler that type T implements Describe
-    pub fn describe<T: Describe + 'static>(&self, entity_id: usize)
+    pub fn describe<T: Describe + 'static>(&self, entity_id: Entity)
     {
         if let Some(component_ref) = self.get_component_ref::<T>()
         {

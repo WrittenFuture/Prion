@@ -1,9 +1,5 @@
-use crate::boiler_plate::wgpu::app::*;
 use std::{iter, sync::Arc};
-use winit::{
-    event_loop::EventLoop,
-    window::Window,
-};
+use winit::window::Window;
 
 pub struct State {
     surface: wgpu::Surface<'static>,
@@ -161,7 +157,8 @@ impl State {
         }
     }
 
-    pub fn update(&mut self) {}
+    pub fn update(&mut self) {
+    }
 
     pub fn render(&mut self) -> anyhow::Result<()> {
         self.window.request_redraw();
@@ -236,15 +233,4 @@ impl State {
         Ok(())
     }
 
-}
-
-pub fn run() -> anyhow::Result<()> {
-
-    env_logger::init();
-
-    let event_loop = EventLoop::with_user_event().build()?;
-    let mut app = App::new();
-    event_loop.run_app(&mut app)?;
-
-    Ok(())
 }

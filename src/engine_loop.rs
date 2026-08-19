@@ -1,47 +1,86 @@
-use crate::boiler_plate::wgpu::app::App;
+use macroquad::telemetry::frame;
+use crate::sdl2::sdl_window::Renderer;
 use crate::ecs::base_entity::Name;
 use crate::ecs::base_entity::Transform;
 use crate::ecs::sprite_renderer::SpriteRenderer;
 use crate::ecs::ecs::ECS;
-use winit::event_loop::EventLoop;
+
+use sdl2::*;
+use sdl2::log::Category::Video;
 
 pub struct EngineLoop{
-    app: App,
-
-    //TODO: include a space to load first
+    sdl: sdl2::Sdl,
+    video: Option<sdl2::VideoSubsystem>,
+    ecs: ECS,
+    renderer: Option<Renderer>,
 }
 
-impl EngineLoop{
+impl<'a> EngineLoop{
 
     pub fn new() -> EngineLoop
     {
-        EngineLoop
-        {
-            app: App::new(ECS::new()),
+        let sdl = sdl2::init().unwrap();
+
+
+        EngineLoop{
+            sdl: sdl,
+            video: None,
+            ecs: ECS::new(),
+            renderer: None,
+
         }
     }
+
+    fn create_renderer(&mut self) -> Result<(), String>
+    {
+        self.video = Some(self.sdl.video()?);
+
+        if let Some(subsystem) = &self.video
+        {
+            self.renderer = Some(Renderer::new(subsystem, 800, 600, self.sdl.event_pump()?)?);
+        }
+        else {
+            println!("No video subsystem");
+        }
+
+        Ok(())
+    }
+
     pub fn start_engine_loop(&mut self)  -> Result<(), Box<dyn std::error::Error>> {
 
-        self.app.get_ecs_mut().init_ecs();
+        self.ecs.get_ecs_mut().init_ecs();
 
         let test_transform = Transform::new();
         let test_name = Name::new("prion item one".to_string());
         let test_sprite_renderer = SpriteRenderer::new();
 
-        self.app.get_ecs_mut().new_entity_component::<Transform>(0, test_transform);
-        self.app.get_ecs_mut().new_entity_component::<Name>(0, test_name);
-        self.app.get_ecs_mut().new_entity_component::<SpriteRenderer>(0, test_sprite_renderer);
+        self.ecs.get_ecs_mut().new_entity_component::<Transform>(0, test_transform);
+        self.ecs.get_ecs_mut().new_entity_component::<Name>(0, test_name);
+        self.ecs.get_ecs_mut().new_entity_component::<SpriteRenderer>(0, test_sprite_renderer);
 
-        self.app.get_ecs_mut().describe::<Transform>(0);
-        self.app.get_ecs_mut().describe::<SpriteRenderer>(0);
-        self.app.get_ecs_mut().describe::<Name>(0);
+        self.ecs.get_ecs_mut().describe::<Transform>(0);
+        self.ecs.get_ecs_mut().describe::<SpriteRenderer>(0);
+        self.ecs.get_ecs_mut().describe::<Name>(0);
 
         env_logger::init();
 
-        let event_loop = EventLoop::with_user_event().build()?;
-        event_loop.run_app(&mut self.app)?;
+        println!("Initializing renderer");
+        self.create_renderer();
 
         println!("Starting engine loop...");
+
+        if let Some(renderer) = self.renderer.as_mut() {
+            let mut frame_count = 0;
+            loop {
+                if renderer.begin_frame() {
+                    frame_count = frame_count + 1;
+                    renderer.end_frame();
+                }else {
+                    break;
+                }
+            }
+        }
+
 
         println!("Quitting...");
         Ok(())

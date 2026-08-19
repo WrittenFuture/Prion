@@ -106,5 +106,9 @@ impl ECS
         }
 
     }
+
+    pub fn get_ecs_mut(&mut self) -> &mut ECS {
+        self
+    }
 }
 

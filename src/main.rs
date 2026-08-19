@@ -4,7 +4,7 @@ mod boiler_plate;
 mod ecs;
 mod spaces;
 mod engine_loop;
-
+mod sdl2;
 
 fn main() {
     // hand control to the program

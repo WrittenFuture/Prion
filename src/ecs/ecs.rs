@@ -129,8 +129,25 @@ impl ECS
         }
     }
 
+    pub fn get_all_similar_components<T: Describe + 'static>(
+        &self,
+    ) -> Vec<(Entity, &T)> {
+        let mut result = Vec::new();
+
+        if let Some(component) = self.get_component_ref::<T>() {
+            for (entity_id, component) in component.components.iter().enumerate() {
+                if let Some(component) = component {
+                    result.push((entity_id, component));
+                }
+            }
+        }
+
+        result
+    }
+
     pub fn get_ecs_mut(&mut self) -> &mut ECS {
         self
     }
+
 }
 

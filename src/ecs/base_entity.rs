@@ -63,6 +63,7 @@ impl Transform
         (self.pos_x.clone(), self.pos_y.clone())
     }
 
+    pub fn get_scale(&self) -> (f32, f32){(self.scale_x, self.scale_y)}
     pub fn set_scale(&mut self, x: f32, y: f32)
     {
         self.scale_x = x;
@@ -131,7 +132,7 @@ impl<T: Describe + 'static> VecDescribe for Component<T> {
     }
 
     fn describe_all(&self) {
-        println!("Please implement describe all in baase_entity.rs")
+        println!("Please implement describe all in base_entity.rs")
     }
 
     fn as_any(&self) -> &dyn Any {

@@ -21,4 +21,4 @@ log = "0.4.33"
 macroquad = "0.4.16"
 bytemuck = "1.25.0"
 console_error_panic_hook = "0.1.7"
-sdl2 = "0.38.0"
+sdl2 = { version = "0.38.0", features = ["image"] }

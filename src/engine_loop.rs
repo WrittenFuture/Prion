@@ -4,6 +4,7 @@ use crate::ecs::base_entity::Name;
 use crate::ecs::base_entity::Transform;
 use crate::ecs::sprite_renderer::SpriteRenderer;
 use crate::ecs::ecs::ECS;
+use std::path::PathBuf;
 
 use sdl2::*;
 use sdl2::log::Category::Video;
@@ -50,9 +51,12 @@ impl<'a> EngineLoop{
 
         self.ecs.get_ecs_mut().init_ecs();
 
-        let test_transform = Transform::new();
+        let mut test_transform = Transform::new();
         let test_name = Name::new("prion item one".to_string());
-        let test_sprite_renderer = SpriteRenderer::new();
+        let test_sprite_renderer = SpriteRenderer::new(PathBuf::from("./assets/Debug.jpg"));
+
+        test_transform.set_pos(100.0 , 100.0);
+        test_transform.set_scale(0.5 , 0.5);
 
         self.ecs.get_ecs_mut().new_entity_component::<Transform>(1, test_transform);
         self.ecs.get_ecs_mut().new_entity_component::<Name>(1, test_name);
@@ -60,8 +64,11 @@ impl<'a> EngineLoop{
 
         let mut test_transform = Transform::new();
         test_transform.set_pos(10.0, 10.0);
+        test_transform.set_scale(0.8 , 0.8);
 
         self.ecs.get_ecs_mut().new_entity_component::<Transform>(1, test_transform);
+        let test_sprite_renderer = SpriteRenderer::new(PathBuf::from("./assets/Debug.jpg"));
+        self.ecs.get_ecs_mut().new_entity_component::<SpriteRenderer>(1, test_sprite_renderer);
 
         println!("______________________________________________");
 
@@ -82,7 +89,32 @@ impl<'a> EngineLoop{
         if let Some(renderer) = self.renderer.as_mut() {
             let mut frame_count = 0;
             loop {
+                // will return false when exit event triggered
                 if renderer.begin_frame() {
+
+                    let renderables = self.ecs.get_all_similar_components::<SpriteRenderer>();
+
+                    // get all renderable items
+                    let mut renderable_items = Vec::new();
+                    for renderable in renderables {
+                        let (_, item) = renderable;
+                        renderable_items.push(item);
+                    }
+
+                    let mut complete_renderable = Vec::<(&SpriteRenderer, &Transform)>::new();
+                    let mut transforms = self.ecs.get_all_similar_components::<Transform>();
+                    let mut iter = 0;
+                    for transform in transforms.iter_mut()
+                    {
+                        let (_, item) = *transform;
+                        let complete_item = (renderable_items[iter], item);
+                        complete_renderable.push(complete_item);
+                    }
+
+                    // render all renderables
+                    renderer.render(complete_renderable);
+
+
                     frame_count = frame_count + 1;
                     renderer.end_frame();
                 } else {

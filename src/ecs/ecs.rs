@@ -6,7 +6,8 @@ use crate::ecs::sprite_renderer::SpriteRenderer;
 
 pub struct ECS
 {
-    components: HashMap<TypeId, Box<dyn Any>>,
+    components: HashMap<TypeId, Box<dyn VecDescribe>>,
+    types: Vec<TypeId>,
 }
 
 impl ECS
@@ -16,6 +17,7 @@ impl ECS
         println!("created ecs");
         ECS {
             components: HashMap::new(),
+            types: Vec::new(),
         }
     }
 
@@ -25,10 +27,10 @@ impl ECS
         
     }
 
-    pub fn register_component<T: 'static>(&mut self)
+    pub fn register_component<T: Describe + 'static>(&mut self)
     {
         // if the component is already registered return
-        if self.components.contains_key(&TypeId::of::<Component<T>>()) {
+        if self.components.contains_key(&TypeId::of::<T>()) {
             return;
         }
 
@@ -43,10 +45,14 @@ impl ECS
             TypeId::of::<T>(),
             Box::new(components)
         );
+
+        // add to known types
+
+        self.types.push(TypeId::of::<T>());
     }
 
     //TODO: implement error handling for these generic function
-    pub fn new_entity_component<T: 'static>(&mut self, entity_id: Entity, new_component: T)
+    pub fn new_entity_component<T: Describe + 'static>(&mut self, entity_id: Entity, new_component: T)
     {
         println!("attempting to create entity component");
 
@@ -83,18 +89,27 @@ impl ECS
         {
             println!("Entity component does not exist");
         }
+
+        if self.types.contains(&TypeId::of::<T>())
+        {
+
+        }
+        else
+        {
+            self.types.push(TypeId::of::<T>());
+        }
     }
 
     fn get_component<T: 'static>(&mut self) -> Option<&mut Component<T>>
     {
-        self.components.get_mut(&TypeId::of::<T>())?.downcast_mut::<Component<T>>()
+        self.components.get_mut(&TypeId::of::<T>())?.as_any_mut().downcast_mut::<Component<T>>()
 
     }
 
     // same as above but public and returns immut ref
     pub fn get_component_ref<T: 'static>(&self) -> Option<&Component<T>>
     {
-        self.components.get(&TypeId::of::<T>())?.downcast_ref::<Component<T>>()
+        self.components.get(&TypeId::of::<T>())?.as_any().downcast_ref::<Component<T>>()
     }
 
     // promise compiler that type T implements Describe
@@ -105,6 +120,13 @@ impl ECS
             component_ref.describe(entity_id);
         }
 
+    }
+
+    pub fn describe_entity(&self, entity: Entity) {
+        println!("attempting to detect entity: {}" , entity);
+        for (_, component) in &self.components {
+            component.describe(entity);
+        }
     }
 
     pub fn get_ecs_mut(&mut self) -> &mut ECS {

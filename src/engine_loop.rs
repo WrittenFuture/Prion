@@ -54,13 +54,23 @@ impl<'a> EngineLoop{
         let test_name = Name::new("prion item one".to_string());
         let test_sprite_renderer = SpriteRenderer::new();
 
-        self.ecs.get_ecs_mut().new_entity_component::<Transform>(0, test_transform);
-        self.ecs.get_ecs_mut().new_entity_component::<Name>(0, test_name);
-        self.ecs.get_ecs_mut().new_entity_component::<SpriteRenderer>(0, test_sprite_renderer);
+        self.ecs.get_ecs_mut().new_entity_component::<Transform>(1, test_transform);
+        self.ecs.get_ecs_mut().new_entity_component::<Name>(1, test_name);
+        self.ecs.get_ecs_mut().new_entity_component::<SpriteRenderer>(1, test_sprite_renderer);
 
-        self.ecs.get_ecs_mut().describe::<Transform>(0);
-        self.ecs.get_ecs_mut().describe::<SpriteRenderer>(0);
-        self.ecs.get_ecs_mut().describe::<Name>(0);
+        let mut test_transform = Transform::new();
+        test_transform.set_pos(10.0, 10.0);
+
+        self.ecs.get_ecs_mut().new_entity_component::<Transform>(1, test_transform);
+
+        println!("______________________________________________");
+
+        self.ecs.get_ecs_mut().describe_entity(1);
+        println!("______________________________________________");
+
+        self.ecs.get_ecs_mut().describe_entity(0);
+
+        println!("______________________________________________");
 
         env_logger::init();
 
@@ -75,7 +85,7 @@ impl<'a> EngineLoop{
                 if renderer.begin_frame() {
                     frame_count = frame_count + 1;
                     renderer.end_frame();
-                }else {
+                } else {
                     break;
                 }
             }

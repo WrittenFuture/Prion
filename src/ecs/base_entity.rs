@@ -1,3 +1,4 @@
+use std::any::Any;
 
 pub type Entity = usize;
 
@@ -109,4 +110,35 @@ impl Describe for Name
 pub trait Describe
 {
     fn describe(&self);
+}
+
+pub trait VecDescribe
+{
+    fn describe_all(&self);
+
+    fn describe(&self, entity_id: usize);
+
+
+    fn as_any(&self) -> &dyn Any;
+    fn as_any_mut(&mut self) -> &mut dyn Any;
+}
+
+impl<T: Describe + 'static> VecDescribe for Component<T> {
+    fn describe(&self, entity_id: usize) {
+        if let Some(Some(component)) = self.components.get(entity_id) {
+            component.describe();
+        }
+    }
+
+    fn describe_all(&self) {
+        println!("Please implement describe all in baase_entity.rs")
+    }
+
+    fn as_any(&self) -> &dyn Any {
+        self
+    }
+
+    fn as_any_mut(&mut self) -> &mut dyn Any {
+        self
+    }
 }
